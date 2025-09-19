@@ -1,0 +1,37 @@
+services:
+
+  projeto-apiprodutos-springboot:
+    container_name: apiprodutos-springboot
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8090:8090"
+    depends_on:
+      - projeto-apiprodutos-postgresql
+    networks:
+      - apiprodutos-network
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://projeto-apiprodutos-postgresql:5432/projetoapiprodutos
+
+  projeto-apiprodutos-postgresql:
+    image: postgres:16
+    container_name: apiprodutos-postgres
+    restart: always
+    ports:
+      - "5439:5432"
+    environment:
+      POSTGRES_DB: projetoapiprodutos
+      POSTGRES_USER: produtosuser
+      POSTGRES_PASSWORD: produtospassword
+    volumes:
+      - apiprodutos-data:/var/lib/postgresql/data
+    networks:
+      - apiprodutos-network
+
+volumes:
+    apiprodutos-data:
+
+networks:
+  apiprodutos-network:
+    driver: bridge
